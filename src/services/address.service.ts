@@ -4,6 +4,9 @@ import type {
   IAddressAutocompleteResult,
   IAddressDetailsParams,
   IAddressDetailsResult,
+  IAddressGeocodeParams,
+  IAddressGeocodeResult,
+  IAddressReverseGeocodeParams,
 } from '../interfaces';
 import type { AddressServiceResponse } from '../types';
 
@@ -65,6 +68,58 @@ export class AddressService {
       );
     } catch (error) {
       console.error('Address details request failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Geocodes free-text address input through Google, with the partner's key.
+   *
+   * @param {IAddressGeocodeParams} params - The address text and optional component filter.
+   * @param {string} googlePlacesApiKey - The Google key; Cloud uses the partner's own when empty.
+   * @return {Promise<AddressServiceResponse<IAddressGeocodeResult>>} Google's status and results.
+   * @throws {Error} if the request fails.
+   */
+  public async geocode(
+    params: IAddressGeocodeParams,
+    googlePlacesApiKey: string
+  ): Promise<AddressServiceResponse<IAddressGeocodeResult>> {
+    try {
+      return await this.client.post<AddressServiceResponse<IAddressGeocodeResult>>(
+        '/address/geocode',
+        {
+          ...params,
+          key: googlePlacesApiKey,
+        }
+      );
+    } catch (error) {
+      console.error('Address geocode request failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Reverse geocodes coordinates through Google, with the partner's key.
+   *
+   * @param {IAddressReverseGeocodeParams} params - The latitude and longitude.
+   * @param {string} googlePlacesApiKey - The Google key; Cloud uses the partner's own when empty.
+   * @return {Promise<AddressServiceResponse<IAddressGeocodeResult>>} Google's status and results.
+   * @throws {Error} if the request fails.
+   */
+  public async reverseGeocode(
+    params: IAddressReverseGeocodeParams,
+    googlePlacesApiKey: string
+  ): Promise<AddressServiceResponse<IAddressGeocodeResult>> {
+    try {
+      return await this.client.post<AddressServiceResponse<IAddressGeocodeResult>>(
+        '/address/reverse-geocode',
+        {
+          ...params,
+          key: googlePlacesApiKey,
+        }
+      );
+    } catch (error) {
+      console.error('Address reverse geocode request failed:', error);
       throw error;
     }
   }
