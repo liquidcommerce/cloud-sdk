@@ -152,6 +152,31 @@ const detailsResponse = await client.address.details({
 //     country: "US"
 //   }
 // }
+
+// Reverse geocode coordinates, e.g. the browser's location, into addresses
+const reverseResponse = await client.address.reverseGeocode({
+  lat: 40.7384,
+  long: -73.9937,
+});
+
+// Geocode free-text input
+const geocodeResponse = await client.address.geocode({
+  address: '100 6th Avenue, New York, NY 10013',
+  components: 'country:US', // optional Google component filter
+});
+
+// Response type (both): IApiResponseWithData<IAddressGeocodeResult>
+// {
+//   status: string;  // Google's own: 'OK', 'ZERO_RESULTS', 'REQUEST_DENIED', ...
+//   results: Array<{
+//     placeId: string;  // pass to address.details for the normalized address
+//     formattedAddress: string;
+//     types: string[];  // e.g. 'street_address', 'premise', 'route'
+//     partialMatch: boolean;
+//     addressComponents: Array<{ longName: string; shortName: string; types: string[] }>;
+//     location?: { lat: number; long: number } | null;
+//   }>;
+// }
 ```
 
 ### Catalog
