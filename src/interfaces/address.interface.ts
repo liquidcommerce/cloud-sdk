@@ -129,3 +129,68 @@ export interface IAddressDetailsResult {
 
   address: Omit<IAddress, 'id'>;
 }
+
+/**
+ * Parameters for forward geocoding: free text to Google geocoding results.
+ *
+ * @property {string} address - The address text to geocode, e.g. `100 6th Avenue, New York, NY 10013`.
+ * @property {string} [components] - Google's component filter, e.g. `country:US|postal_code:10013`.
+ */
+export interface IAddressGeocodeParams extends ICoreParams {
+  address: string;
+
+  components?: string;
+}
+
+/**
+ * Parameters for reverse geocoding: coordinates to Google geocoding results,
+ * e.g. to fill a delivery address from the browser's location.
+ *
+ * @property {number} lat - Latitude, -90 to 90.
+ * @property {number} long - Longitude, -180 to 180.
+ */
+export interface IAddressReverseGeocodeParams extends ICoreParams, ICoords {}
+
+/**
+ * One component of a geocoded address (street number, route, locality, country, ...).
+ */
+export interface IAddressGeocodeComponent {
+  longName: string;
+
+  shortName: string;
+
+  types: string[];
+}
+
+/**
+ * One Google geocoding result.
+ *
+ * @property {string} placeId - Google place ID; pass it to `address.details` (or as a user
+ *   address `placesId`) to get the same normalized address autocomplete produces.
+ * @property {string} formattedAddress - Google's one-line address.
+ * @property {string[]} types - Google result types, e.g. `street_address`, `premise`, `route`.
+ * @property {boolean} partialMatch - True when Google could not match the whole input.
+ */
+export interface IAddressGeocodeResultItem {
+  placeId: string;
+
+  formattedAddress: string;
+
+  types: string[];
+
+  partialMatch: boolean;
+
+  addressComponents: IAddressGeocodeComponent[];
+
+  location?: ICoords | null;
+}
+
+/**
+ * Geocoding results, unfiltered. `status` is Google's own (`OK`, `ZERO_RESULTS`,
+ * `REQUEST_DENIED`, ...): the caller decides what a non-OK status means.
+ */
+export interface IAddressGeocodeResult {
+  status: string;
+
+  results: IAddressGeocodeResultItem[];
+}
