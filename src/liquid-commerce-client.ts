@@ -23,6 +23,7 @@ import type {
   ICheckoutCompleteParams,
   ICheckoutCompleteResponse,
   ICheckoutMethod,
+  ICheckoutPaymentAuthentication,
   ICheckoutPrepareParams,
   ICheckoutPrepareResponse,
   ILiquidCommerceClient,
@@ -460,6 +461,8 @@ class LiquidCommerceClient implements ILiquidCommerceClient {
       await this.ensureAuthenticated();
       return this.checkoutService.complete(params);
     },
+    paymentAuthentication: (error: unknown): ICheckoutPaymentAuthentication | null =>
+      this.checkoutService.paymentAuthentication(error),
   };
 
   /**

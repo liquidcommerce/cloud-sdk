@@ -23,6 +23,7 @@ import type {
 import type {
   ICheckoutCompleteParams,
   ICheckoutCompleteResponse,
+  ICheckoutPaymentAuthentication,
   ICheckoutPrepareParams,
   ICheckoutPrepareResponse,
 } from './checkout.interface';
@@ -1004,6 +1005,29 @@ export interface ICheckoutMethod {
   complete: (
     params: ICheckoutCompleteParams
   ) => Promise<IApiResponseWithoutData<ICheckoutCompleteResponse>>;
+
+  /**
+   * Reads the bank's authentication step (3D Secure) out of the error `complete` rejected with.
+   * `complete` only rejects that way when it was sent with `canAuthenticatePayment: true`.
+   *
+   * @param {unknown} error - What `complete` threw.
+   * @returns {ICheckoutPaymentAuthentication | null} The client secret to pass to the payment
+   * element's `authenticatePayment`, or null when the error is anything else.
+   *
+   * @example
+   * const order = { token: 'checkout_token_123', payment: 'payment_id_456', canAuthenticatePayment: true };
+   *
+   * try {
+   *   await liquidCommerce.checkout.complete(order);
+   * } catch (error) {
+   *   const step = liquidCommerce.checkout.paymentAuthentication(error);
+   *   if (!step) throw error;
+   *
+   *   const result = await paymentElement.authenticatePayment(step.clientSecret);
+   *   if ('authenticated' in result) await liquidCommerce.checkout.complete(order);
+   * }
+   */
+  paymentAuthentication: (error: unknown) => ICheckoutPaymentAuthentication | null;
 }
 
 export interface IWebhookMethod {

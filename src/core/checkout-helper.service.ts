@@ -169,6 +169,21 @@ export class CheckoutHelperService {
       normalizedParams.refresh = Boolean(normalizedParams.refresh);
     }
 
+    // Only a literal `true` opts in: a kept payment holds the shopper's card, so a truthy string
+    // must not turn it on, and without it the request stays the one sent before the field existed.
+    if (normalizedParams.canAuthenticatePayment !== true) {
+      delete normalizedParams.canAuthenticatePayment;
+    }
+
+    if (normalizedParams.authenticatedIntentId === undefined) {
+      delete normalizedParams.authenticatedIntentId;
+    } else if (
+      !normalizedParams.authenticatedIntentId ||
+      typeof normalizedParams.authenticatedIntentId !== 'string'
+    ) {
+      throw new Error('Invalid authenticated intent id');
+    }
+
     return normalizedParams;
   }
 

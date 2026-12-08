@@ -13,6 +13,7 @@ import type {
   IConfirmationTokenClientParams,
   IConfirmationTokenResponse,
   ILiquidCommercePaymentElement,
+  IPaymentAuthenticationResponse,
   IPaymentElementConfig,
   IPaymentElementEventMap,
   PaymentElementImplConstructor,
@@ -274,6 +275,50 @@ class PaymentElementImpl implements ILiquidCommercePaymentElement {
       return { token };
     } catch (error: any) {
       this.logger.error('Token generation error:', error);
+      return {
+        type: 'client_error',
+        message: `Unexpected error: ${error?.message}`,
+      };
+    }
+  }
+
+  /**
+   * Runs the authentication step a payment waits on.
+   */
+  async authenticatePayment(clientSecret: string): Promise<IPaymentAuthenticationResponse> {
+    if (typeof window === 'undefined') {
+      return {
+        type: 'client_error',
+        message: 'Payment authentication requires a browser environment.',
+      };
+    }
+
+    if (!clientSecret || typeof clientSecret !== 'string') {
+      return { type: 'validation_error', message: 'A client secret is required.' };
+    }
+
+    try {
+      const provider = await this.ensureProviderReady();
+      if (!provider) {
+        return { type: 'client_error', message: 'Provider initialization failed' };
+      }
+
+      const { error, paymentIntent } = await provider.handleNextAction({ clientSecret });
+      const status = paymentIntent?.status;
+
+      // A failed step leaves the payment waiting on a new card, a closed one on the shopper.
+      const unresolved = ['requires_payment_method', 'requires_action', 'canceled'];
+      if (error || !status || unresolved.includes(status)) {
+        return {
+          type: 'confirm_error',
+          message: error?.message || 'Payment authentication failed',
+          code: error?.code,
+        };
+      }
+
+      return { authenticated: true };
+    } catch (error: any) {
+      this.logger.error('Payment authentication error:', error);
       return {
         type: 'client_error',
         message: `Unexpected error: ${error?.message}`,
