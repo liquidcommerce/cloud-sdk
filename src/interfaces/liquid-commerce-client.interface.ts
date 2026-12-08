@@ -9,6 +9,9 @@ import type {
   IAddressAutocompleteResult,
   IAddressDetailsParams,
   IAddressDetailsResult,
+  IAddressGeocodeParams,
+  IAddressGeocodeResult,
+  IAddressReverseGeocodeParams,
 } from './address.interface';
 import type { ICart, ICartUpdateParams } from './cart.interface';
 import type {
@@ -204,6 +207,61 @@ export interface IAddressMethod {
   details: (
     params: Omit<IAddressDetailsParams, 'key'>
   ) => Promise<IApiResponseWithData<IAddressDetailsResult>>;
+
+  /**
+   * Geocodes free-text address input through Google, with the partner's key.
+   *
+   * @param {Omit<IAddressGeocodeParams, 'key'>} params - The address text and optional Google component filter.
+   * @returns {Promise<IApiResponseWithData<IAddressGeocodeResult>>} - Google's status and its results, unfiltered.
+   *
+   * @example
+   * const geocoded = await liquidCommerce.address.geocode({
+   *   address: '100 6th Avenue, New York, NY 10013',
+   *   components: 'country:US',
+   * });
+   *
+   * if (geocoded.data.status === 'OK') {
+   *   console.log(geocoded.data.results[0].placeId);
+   * }
+   *
+   * @throws {Error} - Throws an error if the request fails or if authentication is unsuccessful.
+   *
+   * @see {@link IAddressGeocodeParams} for the request parameters.
+   * @see {@link IAddressGeocodeResult} for the result data.
+   */
+  geocode: (
+    params: Omit<IAddressGeocodeParams, 'key'>
+  ) => Promise<IApiResponseWithData<IAddressGeocodeResult>>;
+
+  /**
+   * Reverse geocodes coordinates through Google, with the partner's key, e.g. to fill a
+   * delivery address from the browser's location. Pass a result's `placeId` to `details`
+   * for the same normalized address autocomplete produces.
+   *
+   * @param {Omit<IAddressReverseGeocodeParams, 'key'>} params - The latitude and longitude.
+   * @returns {Promise<IApiResponseWithData<IAddressGeocodeResult>>} - Google's status and its results, unfiltered.
+   *
+   * @example
+   * const { coords } = await new Promise<GeolocationPosition>((resolve, reject) =>
+   *   navigator.geolocation.getCurrentPosition(resolve, reject)
+   * );
+   * const reverse = await liquidCommerce.address.reverseGeocode({
+   *   lat: coords.latitude,
+   *   long: coords.longitude,
+   * });
+   * const street = reverse.data.results.find((result) => result.types.includes('street_address'));
+   * if (street) {
+   *   const details = await liquidCommerce.address.details({ id: street.placeId });
+   * }
+   *
+   * @throws {Error} - Throws an error if the request fails or if authentication is unsuccessful.
+   *
+   * @see {@link IAddressReverseGeocodeParams} for the request parameters.
+   * @see {@link IAddressGeocodeResult} for the result data.
+   */
+  reverseGeocode: (
+    params: Omit<IAddressReverseGeocodeParams, 'key'>
+  ) => Promise<IApiResponseWithData<IAddressGeocodeResult>>;
 }
 
 /**

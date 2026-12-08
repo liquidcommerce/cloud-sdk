@@ -8,7 +8,10 @@ import type {
   IAddressAutocompleteResult,
   IAddressDetailsParams,
   IAddressDetailsResult,
+  IAddressGeocodeParams,
+  IAddressGeocodeResult,
   IAddressMethod,
+  IAddressReverseGeocodeParams,
   IAvailabilityParams,
   IAvailabilityResponse,
   ICart,
@@ -192,6 +195,12 @@ class LiquidCommerceClient implements ILiquidCommerceClient {
    *
    * @property {function(Omit<IAddressDetailsParams, 'key'>): Promise<IApiResponseWithData<IAddressDetailsResult>>} details -
    *    Method for retrieving address details based on the provided parameters.
+   *
+   * @property {function(Omit<IAddressGeocodeParams, 'key'>): Promise<IApiResponseWithData<IAddressGeocodeResult>>} geocode -
+   *    Method for geocoding free-text address input.
+   *
+   * @property {function(Omit<IAddressReverseGeocodeParams, 'key'>): Promise<IApiResponseWithData<IAddressGeocodeResult>>} reverseGeocode -
+   *    Method for turning coordinates into addresses.
    */
   public address: IAddressMethod = {
     autocomplete: async (
@@ -205,6 +214,18 @@ class LiquidCommerceClient implements ILiquidCommerceClient {
     ): Promise<IApiResponseWithData<IAddressDetailsResult>> => {
       await this.ensureAuthenticated();
       return this.addressService.details(params, this.config.googlePlacesApiKey);
+    },
+    geocode: async (
+      params: Omit<IAddressGeocodeParams, 'key'>
+    ): Promise<IApiResponseWithData<IAddressGeocodeResult>> => {
+      await this.ensureAuthenticated();
+      return this.addressService.geocode(params, this.config.googlePlacesApiKey);
+    },
+    reverseGeocode: async (
+      params: Omit<IAddressReverseGeocodeParams, 'key'>
+    ): Promise<IApiResponseWithData<IAddressGeocodeResult>> => {
+      await this.ensureAuthenticated();
+      return this.addressService.reverseGeocode(params, this.config.googlePlacesApiKey);
     },
   };
 
