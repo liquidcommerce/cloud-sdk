@@ -1,3 +1,10 @@
+## [1.21.1](https://github.com/liquidcommerce/cloud-sdk/compare/v1.21.0...v1.21.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **address:** geocode and reverse geocode through Cloud (DELIV-3144) ([5dc2138](https://github.com/liquidcommerce/cloud-sdk/commit/5dc213823a8163f2b0310b61e6061e739e2fb1b6))
+
 # [1.10.0-beta.19](https://github.com/liquidcommerce/cloud-sdk/compare/v1.10.0-beta.18...v1.10.0-beta.19) (2026-12-08)
 
 
