@@ -901,7 +901,19 @@ try {
 - A payment that waits on the shopper stays open, and holds their card once they confirm it. It is released when `checkout.complete` is called again and does not resume it, or about an hour later.
 - Call `checkout.complete` again with the same `token` and `payment`. If the cart or the card changed, the old payment is released and a new one starts, which can ask for the step again.
 - Run the step once for each time the shopper places the order. If `checkout.complete` asks for it again right after a passed step, show a payment error instead of opening the step again.
-- An order paid with a saved card has no mounted form. Create a payment session (`client.user.paymentSession`) and a `LiquidCommercePaymentElement` from it to call `authenticatePayment`.
+- An order paid with a saved card has no mounted form. Create a payment session and a Payment Element from it, only to run the step:
+
+  ```typescript
+  const paymentSession = await client.user.paymentSession({ checkoutToken: order.token });
+
+  const paymentElement = LiquidCommercePaymentElement({
+    session: paymentSession.data.session,
+    elementId: 'payment-element', // the type asks for it; nothing is mounted
+  });
+
+  const result = await paymentElement.authenticatePayment(step.clientSecret);
+  ```
+
 - Saving a card can ask for the same step. `createConfirmationToken` shows it by itself before it returns the token.
 - To test in staging, use card `4000 0038 0000 0446`: it asks for the step when it is saved and again when it pays.
 

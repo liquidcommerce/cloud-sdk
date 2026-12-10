@@ -306,13 +306,15 @@ class PaymentElementImpl implements ILiquidCommercePaymentElement {
       const { error, paymentIntent } = await provider.handleNextAction({ clientSecret });
       const status = paymentIntent?.status;
 
-      // A failed step leaves the payment waiting on a new card, a closed one on the shopper.
-      const unresolved = ['requires_payment_method', 'requires_action', 'canceled'];
-      if (error || !status || unresolved.includes(status)) {
+      // The next `checkout.complete` resumes only a payment the provider reports authorized, and
+      // starts a new one for any other status, so nothing else counts as authenticated.
+      const authorized = ['requires_capture', 'succeeded'];
+      if (error || !status || !authorized.includes(status)) {
+        const refusal = paymentIntent?.last_payment_error;
         return {
           type: 'confirm_error',
-          message: error?.message || 'Payment authentication failed',
-          code: error?.code,
+          message: error?.message || refusal?.message || 'Payment authentication failed',
+          code: error?.code ?? refusal?.code,
         };
       }
 

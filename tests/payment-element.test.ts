@@ -29,7 +29,7 @@ describe('payment element: authenticatePayment (3D Secure)', () => {
     loadStripe.mockClear();
   });
 
-  it.each(['requires_capture', 'succeeded', 'processing'])(
+  it.each(['requires_capture', 'succeeded'])(
     'reports the payment authenticated when it ends %s, without mounting the form',
     async (status) => {
       handleNextAction.mockResolvedValue({ paymentIntent: { status } });
@@ -54,7 +54,15 @@ describe('payment element: authenticatePayment (3D Secure)', () => {
     });
   });
 
-  it.each(['requires_action', 'requires_payment_method', 'canceled', undefined])(
+  it.each([
+    'requires_action',
+    'requires_payment_method',
+    'canceled',
+    'processing',
+    'requires_confirmation',
+    'a_status_added_later',
+    undefined,
+  ])(
     'does not report a payment left %s as authenticated',
     async (status) => {
       handleNextAction.mockResolvedValue({ paymentIntent: status ? { status } : undefined });
@@ -65,6 +73,24 @@ describe('payment element: authenticatePayment (3D Secure)', () => {
       });
     }
   );
+
+  it("reports the payment's own error when the failed step comes back without one", async () => {
+    handleNextAction.mockResolvedValue({
+      paymentIntent: {
+        status: 'requires_payment_method',
+        last_payment_error: {
+          message: 'We are unable to authenticate your payment method.',
+          code: 'payment_intent_authentication_failure',
+        },
+      },
+    });
+
+    await expect(element().authenticatePayment('pi_1_secret_2')).resolves.toEqual({
+      type: 'confirm_error',
+      message: 'We are unable to authenticate your payment method.',
+      code: 'payment_intent_authentication_failure',
+    });
+  });
 
   it('asks for a client secret before it loads the provider', async () => {
     await expect(element().authenticatePayment('')).resolves.toEqual({
