@@ -371,7 +371,7 @@ const paymentSession = await client.user.paymentSession({
   // customerEmail: 'your_customer_id',
 });
 
-const { key, secret } = paymentSession.data.session;
+const { key, secret } = paymentSession.data;
 ```
 
 #### Integration
@@ -907,7 +907,7 @@ try {
   const paymentSession = await client.user.paymentSession({ checkoutToken: order.token });
 
   const paymentElement = LiquidCommercePaymentElement({
-    session: paymentSession.data.session,
+    session: paymentSession.data,
     elementId: 'payment-element', // the type asks for it; nothing is mounted
   });
 
