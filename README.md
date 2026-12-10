@@ -371,7 +371,7 @@ const paymentSession = await client.user.paymentSession({
   // customerEmail: 'your_customer_id',
 });
 
-const { key, secret } = paymentSession.data.session;
+const { key, secret } = paymentSession.data;
 ```
 
 #### Integration
@@ -865,6 +865,57 @@ if (result.token) {
 paymentElement.unmount();
 paymentElement.destroy();
 ```
+
+#### 3D Secure (Payment Authentication)
+
+A bank can ask the shopper to confirm a payment (3D Secure) when the order is placed. Tell `checkout.complete` that your page can show that step, run it with the Payment Element, then call `checkout.complete` again:
+
+```typescript
+const order = {
+  token: preparedCheckout.data.token,
+  payment: paymentMethodId,
+  canAuthenticatePayment: true,
+};
+
+try {
+  const completedCheckout = await client.checkout.complete(order);
+} catch (error) {
+  // Null unless the payment waits on the shopper (status code 8104 with a client secret)
+  const step = client.checkout.paymentAuthentication(error);
+  if (!step) throw error;
+
+  // Opens the bank's challenge. The element does not have to be mounted.
+  const result = await paymentElement.authenticatePayment(step.clientSecret);
+
+  if ('authenticated' in result) {
+    // Same token and payment: the order is placed on the payment the shopper confirmed
+    const completedCheckout = await client.checkout.complete(order);
+  } else {
+    // The shopper failed or closed the challenge. No order was placed.
+    console.error(result.message);
+  }
+}
+```
+
+- Send `canAuthenticatePayment: true` only from a page that runs `authenticatePayment`. Without it a payment that needs 3D Secure fails as before, and nothing is held on the card.
+- A payment that waits on the shopper stays open, and holds their card once they confirm it. It is released when `checkout.complete` is called again and does not resume it, or about an hour later.
+- Call `checkout.complete` again with the same `token` and `payment`. If the cart or the card changed, the old payment is released and a new one starts, which can ask for the step again.
+- Run the step once for each time the shopper places the order. If `checkout.complete` asks for it again right after a passed step, show a payment error instead of opening the step again.
+- An order paid with a saved card has no mounted form. Create a payment session and a Payment Element from it, only to run the step:
+
+  ```typescript
+  const paymentSession = await client.user.paymentSession({ checkoutToken: order.token });
+
+  const paymentElement = LiquidCommercePaymentElement({
+    session: paymentSession.data,
+    elementId: 'payment-element', // the type asks for it; nothing is mounted
+  });
+
+  const result = await paymentElement.authenticatePayment(step.clientSecret);
+  ```
+
+- Saving a card can ask for the same step. `createConfirmationToken` shows it by itself before it returns the token.
+- To test in staging, use card `4000 0038 0000 0446`: it asks for the step when it is saved and again when it pays.
 
 ### Orders
 

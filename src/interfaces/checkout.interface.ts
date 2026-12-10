@@ -533,6 +533,33 @@ export interface ICheckoutCompleteParams extends ICoreParams {
   token: string;
 
   payment: string;
+
+  /**
+   * Send `true` only from a page that runs the bank's authentication step (3D Secure) with
+   * `LiquidCommercePaymentElement(...).authenticatePayment`. A payment that needs the step is then
+   * kept open and `complete` rejects with `statusCode` 8104 and `data` of
+   * {@link ICheckoutPaymentAuthentication}, instead of failing. A kept payment holds the shopper's
+   * card until `complete` is called again or it is released, about an hour later.
+   */
+  canAuthenticatePayment?: boolean;
+
+  /**
+   * Optional on the call that follows the authentication step: the `intentId` of the 8104 answer.
+   * The checkout token alone is enough to resume the payment.
+   */
+  authenticatedIntentId?: string;
+}
+
+/**
+ * The `data` of the error `checkout.complete` rejects with when the payment waits on the bank's
+ * authentication step. Read it with `checkout.paymentAuthentication(error)`.
+ *
+ * @interface
+ */
+export interface ICheckoutPaymentAuthentication {
+  clientSecret: string;
+
+  intentId: string;
 }
 
 /**

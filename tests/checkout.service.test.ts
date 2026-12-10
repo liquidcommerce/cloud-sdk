@@ -176,3 +176,94 @@ describe('CheckoutService delivery scheduling', () => {
     });
   });
 });
+
+describe('CheckoutService payment authentication (3D Secure)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const authenticationRequired = {
+    statusCode: 8104,
+    message: 'Payment requires authentication',
+    errors: [
+      {
+        property: 'payment',
+        code: 'authentication_required',
+        statusCode: 8104,
+        message: 'Payment requires authentication',
+      },
+    ],
+    data: { clientSecret: 'pi_1_secret_2', intentId: 'pi_1' },
+  };
+
+  it('sends the opt-in and the authenticated intent to complete', async () => {
+    const fetch = stubFetch(jsonResponse({ statusCode: 200, order: {} }));
+
+    await createService().complete({
+      token: 'checkout-token',
+      payment: 'payment-1',
+      canAuthenticatePayment: true,
+      authenticatedIntentId: 'pi_1',
+    });
+
+    expect(sentBody(fetch)).toEqual({
+      token: 'checkout-token',
+      payment: 'payment-1',
+      canAuthenticatePayment: true,
+      authenticatedIntentId: 'pi_1',
+    });
+  });
+
+  it.each([
+    ['absent', {}],
+    ['false', { canAuthenticatePayment: false }],
+    ['a truthy string', { canAuthenticatePayment: 'false' as unknown as boolean }],
+  ])('sends the request as before when the opt-in is %s', async (_name, extra) => {
+    const fetch = stubFetch(jsonResponse({ statusCode: 200, order: {} }));
+
+    await createService().complete({ token: 'checkout-token', payment: 'payment-1', ...extra });
+
+    expect(sentBody(fetch)).toEqual({ token: 'checkout-token', payment: 'payment-1' });
+  });
+
+  it('refuses an authenticated intent id that is not a string', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    await expect(
+      createService().complete({
+        token: 'checkout-token',
+        payment: 'payment-1',
+        authenticatedIntentId: 7 as unknown as string,
+      })
+    ).rejects.toThrow('Invalid authenticated intent id');
+  });
+
+  it('reads the client secret from the error complete rejects with', async () => {
+    stubFetch(jsonResponse(authenticationRequired, 400));
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const service = createService();
+
+    const error = await service
+      .complete({ token: 'checkout-token', payment: 'payment-1', canAuthenticatePayment: true })
+      .catch((caught) => caught);
+
+    expect(error).toMatchObject({ status: 400, statusCode: 8104 });
+    expect(service.paymentAuthentication(error)).toEqual({
+      clientSecret: 'pi_1_secret_2',
+      intentId: 'pi_1',
+    });
+  });
+
+  it.each([
+    ['an 8104 without a secret', { statusCode: 8104, message: 'Payment requires authentication' }],
+    ['a decline that carries data', { statusCode: 8103, data: authenticationRequired.data }],
+    ['an empty secret', { statusCode: 8104, data: { clientSecret: '', intentId: 'pi_1' } }],
+    ['a secret without its intent id', { statusCode: 8104, data: { clientSecret: 'pi_1_secret_2' } }],
+    ['a thrown Error', new Error('network')],
+    ['nothing', null],
+    ['a string', 'failed'],
+  ])('has no authentication step for %s', (_name, error) => {
+    expect(createService().paymentAuthentication(error)).toBeNull();
+  });
+});
