@@ -1,3 +1,15 @@
+# [1.10.0-beta.20](https://github.com/liquidcommerce/cloud-sdk/compare/v1.10.0-beta.19...v1.10.0-beta.20) (2026-12-10)
+
+
+### Bug Fixes
+
+* **payment:** count only an authorized payment as authenticated after the 3DS step (DELIV-2782) ([4521f2a](https://github.com/liquidcommerce/cloud-sdk/commit/4521f2a67ac27d665404ebe5e705d569b4d80610))
+
+
+### Features
+
+* **checkout:** run the 3DS step a payment asks for when the order is placed (DELIV-2782) ([769e392](https://github.com/liquidcommerce/cloud-sdk/commit/769e392456b55e56f31dc04030839f93765e9ea0))
+
 # [1.10.0-beta.19](https://github.com/liquidcommerce/cloud-sdk/compare/v1.10.0-beta.18...v1.10.0-beta.19) (2026-12-08)
 
 
