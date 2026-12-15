@@ -2,6 +2,7 @@ import type {
   IConfirmationTokenClientParams,
   IConfirmationTokenResponse,
   ILiquidPaymentElementOptions,
+  IPaymentAuthenticationResponse,
   IPaymentElementEventMap,
 } from './payment.interface';
 import type { IUserSession } from './user.interface';
@@ -50,6 +51,19 @@ export interface ILiquidCommercePaymentElement {
   createConfirmationToken(
     params?: IConfirmationTokenClientParams
   ): Promise<IConfirmationTokenResponse>;
+
+  /**
+   * Runs the bank's authentication step (3D Secure) for a payment that `checkout.complete`
+   * answered with status code 8104, in the payment provider's own modal. The element does not have
+   * to be mounted, so an order paid with a saved card can use one made from a new payment session.
+   *
+   * @param {string} clientSecret - The `clientSecret` read with `checkout.paymentAuthentication`.
+   * @returns {Promise<IPaymentAuthenticationResponse>} `{ authenticated: true }` once the payment no
+   * longer waits on the shopper: call `checkout.complete` again with the same parameters to place
+   * the order. An error object when the step failed or was closed: no order was placed, and
+   * calling `checkout.complete` again starts a new payment.
+   */
+  authenticatePayment(clientSecret: string): Promise<IPaymentAuthenticationResponse>;
 
   /**
    * Subscribes to events emitted by the payment UI component for real-time updates

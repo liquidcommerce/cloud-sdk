@@ -161,6 +161,12 @@ export interface IConfirmationTokenPayload {
 
 export type IConfirmationTokenResponse = IConfirmationTokenPayload | ILiquidPaymentError;
 
+export interface IPaymentAuthenticationPayload {
+  authenticated: true;
+}
+
+export type IPaymentAuthenticationResponse = IPaymentAuthenticationPayload | ILiquidPaymentError;
+
 /**
  * Interface representing a payment provider that integrates with a Liquid payment gateway.
  */
