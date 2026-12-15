@@ -1,7 +1,9 @@
 import type { AuthenticatedService, CheckoutHelperService } from '../core';
+import { ENUM_PAYMENT_STATUS_CODE_ERROR } from '../enums';
 import type {
   ICheckoutCompleteParams,
   ICheckoutCompleteResponse,
+  ICheckoutPaymentAuthentication,
   ICheckoutPrepareParams,
   ICheckoutPrepareResponse,
 } from '../interfaces';
@@ -60,5 +62,30 @@ export class CheckoutService {
       console.error('Checkout complete request failed:', error);
       throw error;
     }
+  }
+
+  /**
+   * Reads the authentication step out of the error `complete` rejected with.
+   *
+   * @param error - What `complete` threw.
+   * @returns The client secret and intent id, or null for any other error, including an 8104
+   * that carries no secret (the payment was not kept, so there is nothing to authenticate).
+   */
+  public paymentAuthentication(error: unknown): ICheckoutPaymentAuthentication | null {
+    if (error === null || typeof error !== 'object') {
+      return null;
+    }
+
+    const { statusCode, data } = error as { statusCode?: unknown; data?: Record<string, unknown> };
+    if (
+      statusCode !== ENUM_PAYMENT_STATUS_CODE_ERROR.PAYMENT_AUTHENTICATION_REQUIRED ||
+      typeof data?.clientSecret !== 'string' ||
+      !data.clientSecret ||
+      typeof data.intentId !== 'string'
+    ) {
+      return null;
+    }
+
+    return { clientSecret: data.clientSecret, intentId: data.intentId };
   }
 }

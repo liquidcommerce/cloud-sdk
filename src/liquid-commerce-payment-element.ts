@@ -13,6 +13,7 @@ import type {
   IConfirmationTokenClientParams,
   IConfirmationTokenResponse,
   ILiquidCommercePaymentElement,
+  IPaymentAuthenticationResponse,
   IPaymentElementConfig,
   IPaymentElementEventMap,
   PaymentElementImplConstructor,
@@ -274,6 +275,52 @@ class PaymentElementImpl implements ILiquidCommercePaymentElement {
       return { token };
     } catch (error: any) {
       this.logger.error('Token generation error:', error);
+      return {
+        type: 'client_error',
+        message: `Unexpected error: ${error?.message}`,
+      };
+    }
+  }
+
+  /**
+   * Runs the authentication step a payment waits on.
+   */
+  async authenticatePayment(clientSecret: string): Promise<IPaymentAuthenticationResponse> {
+    if (typeof window === 'undefined') {
+      return {
+        type: 'client_error',
+        message: 'Payment authentication requires a browser environment.',
+      };
+    }
+
+    if (!clientSecret || typeof clientSecret !== 'string') {
+      return { type: 'validation_error', message: 'A client secret is required.' };
+    }
+
+    try {
+      const provider = await this.ensureProviderReady();
+      if (!provider) {
+        return { type: 'client_error', message: 'Provider initialization failed' };
+      }
+
+      const { error, paymentIntent } = await provider.handleNextAction({ clientSecret });
+      const status = paymentIntent?.status;
+
+      // The next `checkout.complete` resumes only a payment the provider reports authorized, and
+      // starts a new one for any other status, so nothing else counts as authenticated.
+      const authorized = ['requires_capture', 'succeeded'];
+      if (error || !status || !authorized.includes(status)) {
+        const refusal = paymentIntent?.last_payment_error;
+        return {
+          type: 'confirm_error',
+          message: error?.message || refusal?.message || 'Payment authentication failed',
+          code: error?.code ?? refusal?.code,
+        };
+      }
+
+      return { authenticated: true };
+    } catch (error: any) {
+      this.logger.error('Payment authentication error:', error);
       return {
         type: 'client_error',
         message: `Unexpected error: ${error?.message}`,
