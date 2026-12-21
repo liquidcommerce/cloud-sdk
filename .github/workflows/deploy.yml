@@ -131,11 +131,28 @@ jobs:
         run: |
           GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519 -o UserKnownHostsFile=~/.ssh/known_hosts" pnpm semantic-release --debug
 
+      # Keyless: GitHub OIDC -> workload identity pool `github`, provider `cloud-sdk`
+      # (only liquidcommerce/cloud-sdk on main/beta) -> SA `cloud-sdk-ci`, which can
+      # write only under gs://liquid-commerse-assets/sdk/cloud/.
+      - name: Authenticate to GCP (workload identity)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/948630220003/locations/global/workloadIdentityPools/github/providers/cloud-sdk
+          service_account: cloud-sdk-ci@production-378210.iam.gserviceaccount.com
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v2
+
       - name: Upload UMD to GCP
-        env:
-          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
         run: |
-          echo "${GCP_SA_KEY}" | base64 --decode > gcp-key.json
-          gcloud auth activate-service-account --key-file=gcp-key.json
-          gsutil cp umd/liquidcommerce-cloud-sdk.min.js \
-          $(if [ "${GITHUB_REF}" == "refs/heads/main" ]; then echo "gs://liquid-commerse-assets/sdk/cloud/liquidcommerce-cloud-sdk.min.js"; else echo "gs://liquid-commerse-assets/sdk/cloud/stage/liquidcommerce-cloud-sdk.min.js"; fi)
+          if [ "${GITHUB_REF}" == "refs/heads/main" ]; then
+            DEST="gs://liquid-commerse-assets/sdk/cloud/liquidcommerce-cloud-sdk.min.js"
+          else
+            DEST="gs://liquid-commerse-assets/sdk/cloud/stage/liquidcommerce-cloud-sdk.min.js"
+          fi
+          # The UMD is built only by npm prepublishOnly, i.e. when semantic-release
+          # publishes. Build it here when no release ran so the upload never depends on one.
+          if [ ! -f umd/liquidcommerce-cloud-sdk.min.js ]; then
+            pnpm run build
+          fi
+          gcloud storage cp umd/liquidcommerce-cloud-sdk.min.js "${DEST}"
