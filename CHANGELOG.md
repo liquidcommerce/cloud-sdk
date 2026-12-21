@@ -1,3 +1,10 @@
+# [1.10.0-beta.22](https://github.com/liquidcommerce/cloud-sdk/compare/v1.10.0-beta.21...v1.10.0-beta.22) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ci:** upload the UMD with workload identity instead of a service account key ([#180](https://github.com/liquidcommerce/cloud-sdk/issues/180)) ([307b4ac](https://github.com/liquidcommerce/cloud-sdk/commit/307b4ac10fb9fa51db787d5c5b6bb1efe10a6680))
+
 # [1.10.0-beta.21](https://github.com/liquidcommerce/cloud-sdk/compare/v1.10.0-beta.20...v1.10.0-beta.21) (2026-12-21)
 
 
