@@ -10,6 +10,19 @@ import type {
 import type { IApiResponseWithoutData } from '../types';
 
 /**
+ * The error as it is logged. The answer that hands a payment to the shopper (3D Secure) carries
+ * the payment's client secret, which must not reach the console.
+ */
+function withoutClientSecret(error: unknown): unknown {
+  const data = (error as { data?: unknown } | null)?.data;
+  if (data === null || typeof data !== 'object' || !('clientSecret' in data)) {
+    return error;
+  }
+
+  return { ...(error as object), data: { ...data, clientSecret: '[redacted]' } };
+}
+
+/**
  * A service for managing the checkout process.
  */
 export class CheckoutService {
@@ -59,7 +72,7 @@ export class CheckoutService {
         validatedParams
       );
     } catch (error) {
-      console.error('Checkout complete request failed:', error);
+      console.error('Checkout complete request failed:', withoutClientSecret(error));
       throw error;
     }
   }
