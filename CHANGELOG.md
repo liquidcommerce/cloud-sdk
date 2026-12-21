@@ -1,3 +1,10 @@
+# [1.10.0-beta.21](https://github.com/liquidcommerce/cloud-sdk/compare/v1.10.0-beta.20...v1.10.0-beta.21) (2026-12-21)
+
+
+### Bug Fixes
+
+* **checkout:** keep the payment's client secret out of the console (DELIV-2782) ([b815cc1](https://github.com/liquidcommerce/cloud-sdk/commit/b815cc14e48cf4f5ccee06c5438cfb21a0d59ce3))
+
 # [1.10.0-beta.20](https://github.com/liquidcommerce/cloud-sdk/compare/v1.10.0-beta.19...v1.10.0-beta.20) (2026-12-10)
 
 
