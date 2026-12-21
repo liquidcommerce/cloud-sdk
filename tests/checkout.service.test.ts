@@ -255,6 +255,34 @@ describe('CheckoutService payment authentication (3D Secure)', () => {
     });
   });
 
+  it('logs the failed complete without the client secret, and still throws it', async () => {
+    stubFetch(jsonResponse(authenticationRequired, 400));
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const error = await createService()
+      .complete({ token: 'checkout-token', payment: 'payment-1', canAuthenticatePayment: true })
+      .catch((caught) => caught);
+
+    expect(JSON.stringify(logged.mock.calls)).not.toContain('pi_1_secret_2');
+    expect(logged).toHaveBeenCalledWith('Checkout complete request failed:', {
+      ...error,
+      data: { clientSecret: '[redacted]', intentId: 'pi_1' },
+    });
+    expect(error.data).toEqual(authenticationRequired.data);
+  });
+
+  it('logs a failed complete that carries no client secret as it was thrown', async () => {
+    stubFetch(jsonResponse({ statusCode: 8103, message: 'Payment declined' }, 400));
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const error = await createService()
+      .complete({ token: 'checkout-token', payment: 'payment-1' })
+      .catch((caught) => caught);
+
+    expect(logged.mock.calls).toEqual([['Checkout complete request failed:', error]]);
+    expect(logged.mock.calls[0]?.[1]).toBe(error);
+  });
+
   it.each([
     ['an 8104 without a secret', { statusCode: 8104, message: 'Payment requires authentication' }],
     ['a decline that carries data', { statusCode: 8103, data: authenticationRequired.data }],
