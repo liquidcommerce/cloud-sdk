@@ -1,3 +1,10 @@
+# [1.10.0-beta.23](https://github.com/liquidcommerce/cloud-sdk/compare/v1.10.0-beta.22...v1.10.0-beta.23) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ci:** build the UMD before upload when no release ran ([8c63479](https://github.com/liquidcommerce/cloud-sdk/commit/8c634798402b5504c48eff907bf6251539bd7e71))
+
 # [1.10.0-beta.22](https://github.com/liquidcommerce/cloud-sdk/compare/v1.10.0-beta.21...v1.10.0-beta.22) (2026-12-21)
 
 
