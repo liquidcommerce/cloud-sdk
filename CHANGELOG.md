@@ -1,3 +1,36 @@
+# [1.10.0-beta.23](https://github.com/liquidcommerce/cloud-sdk/compare/v1.10.0-beta.22...v1.10.0-beta.23) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ci:** build the UMD before upload when no release ran ([8c63479](https://github.com/liquidcommerce/cloud-sdk/commit/8c634798402b5504c48eff907bf6251539bd7e71))
+
+# [1.10.0-beta.22](https://github.com/liquidcommerce/cloud-sdk/compare/v1.10.0-beta.21...v1.10.0-beta.22) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ci:** upload the UMD with workload identity instead of a service account key ([#180](https://github.com/liquidcommerce/cloud-sdk/issues/180)) ([307b4ac](https://github.com/liquidcommerce/cloud-sdk/commit/307b4ac10fb9fa51db787d5c5b6bb1efe10a6680))
+
+# [1.10.0-beta.21](https://github.com/liquidcommerce/cloud-sdk/compare/v1.10.0-beta.20...v1.10.0-beta.21) (2026-12-21)
+
+
+### Bug Fixes
+
+* **checkout:** keep the payment's client secret out of the console (DELIV-2782) ([b815cc1](https://github.com/liquidcommerce/cloud-sdk/commit/b815cc14e48cf4f5ccee06c5438cfb21a0d59ce3))
+
+# [1.10.0-beta.20](https://github.com/liquidcommerce/cloud-sdk/compare/v1.10.0-beta.19...v1.10.0-beta.20) (2026-12-10)
+
+
+### Bug Fixes
+
+* **payment:** count only an authorized payment as authenticated after the 3DS step (DELIV-2782) ([4521f2a](https://github.com/liquidcommerce/cloud-sdk/commit/4521f2a67ac27d665404ebe5e705d569b4d80610))
+
+
+### Features
+
+* **checkout:** run the 3DS step a payment asks for when the order is placed (DELIV-2782) ([769e392](https://github.com/liquidcommerce/cloud-sdk/commit/769e392456b55e56f31dc04030839f93765e9ea0))
+
 ## [1.21.1](https://github.com/liquidcommerce/cloud-sdk/compare/v1.21.0...v1.21.1) (2026-12-08)
 
 
