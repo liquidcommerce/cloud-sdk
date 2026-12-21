@@ -150,4 +150,9 @@ jobs:
           else
             DEST="gs://liquid-commerse-assets/sdk/cloud/stage/liquidcommerce-cloud-sdk.min.js"
           fi
+          # The UMD is built only by npm prepublishOnly, i.e. when semantic-release
+          # publishes. Build it here when no release ran so the upload never depends on one.
+          if [ ! -f umd/liquidcommerce-cloud-sdk.min.js ]; then
+            pnpm run build
+          fi
           gcloud storage cp umd/liquidcommerce-cloud-sdk.min.js "${DEST}"
