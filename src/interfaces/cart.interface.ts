@@ -378,7 +378,20 @@ export interface ICartUpdateItem {
 export interface ICartUpdateParams extends ILocBase {
   id: string;
 
-  items: ICartUpdateItem[];
+  /**
+   * The lines to add or change. Leave it out to change something else about an existing cart; its
+   * lines stay as they are. An empty list is refused. Clearing the promo code still needs items.
+   */
+  items?: ICartUpdateItem[];
 
   promoCode?: string;
+
+  /** The storefront can show a free sample. Cloud offers none to a cart that never sent `true`. */
+  canShowCartOffers?: boolean;
+
+  /**
+   * The campaigns whose free sample the shopper removed, at most 20. It replaces the stored list, so
+   * send the earlier ones too.
+   */
+  dismissedCartOfferIds?: string[];
 }
