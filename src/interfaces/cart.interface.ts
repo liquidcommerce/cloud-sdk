@@ -390,8 +390,8 @@ export interface ICartUpdateParams extends ILocBase {
   canShowCartOffers?: boolean;
 
   /**
-   * The campaigns whose free sample the shopper removed, at most 20. It replaces the stored list, so
-   * send the earlier ones too.
+   * The campaigns whose free sample the shopper removed, at most 20. They are added to the ones the
+   * cart already has, so the newest is enough; a removal cannot be undone.
    */
   dismissedCartOfferIds?: string[];
 }
