@@ -1,3 +1,10 @@
+# [1.23.0](https://github.com/liquidcommerce/cloud-sdk/compare/v1.22.0...v1.23.0) (2026-12-29)
+
+
+### Features
+
+* **cart:** update a cart without sending its items ([#182](https://github.com/liquidcommerce/cloud-sdk/issues/182)) ([10af495](https://github.com/liquidcommerce/cloud-sdk/commit/10af4952c968c4302269834b4c160aaacc69565b))
+
 # [1.10.0-beta.24](https://github.com/liquidcommerce/cloud-sdk/compare/v1.10.0-beta.23...v1.10.0-beta.24) (2026-12-29)
 
 
