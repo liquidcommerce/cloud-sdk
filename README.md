@@ -330,6 +330,10 @@ const updatedCart = await client.cart.update({
   promoCode: 'DISCOUNT10', // Optional
   giftCards: ['GC123456'], // Optional
 });
+
+// Change something other than the lines: leave `items` out and the cart keeps them.
+// Clearing a promo code (`promoCode: ''`) still needs `items`.
+await client.cart.update({ id: 'cart_id', promoCode: 'DISCOUNT10' });
 ```
 
 #### Presale Items

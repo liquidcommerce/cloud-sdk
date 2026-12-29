@@ -10,7 +10,8 @@ export class CartHelperService {
   constructor(private locationHelperService: LocationHelperService) {}
 
   /**
-   * Validates and normalizes the parameters for updating a cart.
+   * Validates and normalizes the parameters for updating a cart. An existing cart can be updated
+   * without items; Cloud then keeps the ones it holds.
    *
    * @param {ICartUpdateParams} params - The parameters for updating a cart.
    * @return {ICartUpdateParams} - The validated and normalized parameters.
@@ -19,7 +20,11 @@ export class CartHelperService {
     const normalizedParams = { ...params };
 
     normalizedParams.id = this.validateId(normalizedParams.id);
-    normalizedParams.items = this.validateAndNormalizeItems(normalizedParams.items);
+    if (normalizedParams.items === undefined && normalizedParams.id) {
+      delete normalizedParams.items;
+    } else {
+      normalizedParams.items = this.validateAndNormalizeItems(normalizedParams.items);
+    }
     this.locationHelperService.validateAndNormalizeLocation(normalizedParams.loc);
     normalizedParams.refresh = Boolean(normalizedParams.refresh);
 
@@ -48,7 +53,7 @@ export class CartHelperService {
    * @throws {Error} CART_PARAM_ERROR_ENUM.INVALID_ITEMS_MAX - If the items parameter has more than 25 items.
    * @return {ICartUpdateItem[]} - The validated and normalized array of cart update items.
    */
-  private validateAndNormalizeItems(items: ICartUpdateItem[]): ICartUpdateItem[] {
+  private validateAndNormalizeItems(items?: ICartUpdateItem[]): ICartUpdateItem[] {
     if (!Array.isArray(items) || items.length === 0) {
       throw new Error(CART_PARAM_ERROR_ENUM.INVALID_ITEMS_TYPE);
     }
