@@ -157,6 +157,8 @@ export interface IOrderItem {
   pricing: IOrderItemPricing;
   attributes: IOrderItemAttributes;
   isPresale: boolean;
+  /** True for a free sample added to the order. Absent from an API that predates the field. */
+  isFreeSample?: boolean;
   estimatedShipBy: string | null;
 }
 
